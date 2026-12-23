@@ -1,31 +1,31 @@
-import java.io.*;    // file read/write
-import java.util.*;  // Scanner, Map, LinkedHashMap
+import java.io.*;    
+import java.util.*;  
 
-// INTERFACE: kandippa irukka vendiya actions
+
 interface Issuable {
     void issue() throws LibraryException;
     void giveBack() throws LibraryException;
 }
 
-// CUSTOM EXCEPTION: namma sondha error type
+
 class LibraryException extends Exception {
     LibraryException(String message) { super(message); }
 }
 
-// ABSTRACTION: idhula irundhu direct-a object create panna mudiyaadhu
+
 abstract class LibraryItem implements Issuable {
-    private final int id;          // ENCAPSULATION: private data
+    private final int id;          
     private final String title;
     private boolean issued;
 
-    LibraryItem(int id, String title, boolean issued) {   // CONSTRUCTOR
+    LibraryItem(int id, String title, boolean issued) {   
         this.id = id;
         this.title = title;
         this.issued = issued;
     }
 
     int getId() { return id; }
-    abstract String getType();     // child class idha ezhudhanum
+    abstract String getType();    
 
     public void issue() throws LibraryException {
         if (issued) throw new LibraryException("Already issued.");
@@ -45,23 +45,22 @@ abstract class LibraryItem implements Issuable {
     }
 }
 
-// INHERITANCE: parent-oda features child-ku varum
+
 class Book extends LibraryItem {
     Book(int id, String title, boolean issued) { super(id, title, issued); }
-    @Override String getType() { return "Book"; }       // POLYMORPHISM
+    @Override String getType() { return "Book"; }      
 }
 
 class Magazine extends LibraryItem {
     Magazine(int id, String title, boolean issued) { super(id, title, issued); }
-    @Override String getType() { return "Magazine"; }   // same method, vera result
+    @Override String getType() { return "Magazine"; }   
 }
 
 class Library {
-    private final Map<Integer, LibraryItem> items = new LinkedHashMap<>();  // COLLECTION
-    private final File file = new File("library.txt");
+    private final Map<Integer, LibraryItem> items = new LinkedHashMap<>();  
 
     void add(String type, String title) throws IOException {
-        int id = items.size() + 1;    // delete option illa, so idhu safe
+        int id = items.size() + 1;    
         items.put(id, type.equals("2") ? new Magazine(id, title, false) : new Book(id, title, false));
         save();
         System.out.println("Added with ID " + id);
@@ -73,20 +72,20 @@ class Library {
     }
 
     void changeStatus(int id, boolean issue) throws LibraryException, IOException {
-        LibraryItem item = items.get(id);       // ID vechu thedum
+        LibraryItem item = items.get(id);     
         if (item == null) throw new LibraryException("Item not found.");
         if (issue) item.issue(); else item.giveBack();
         save();
         System.out.println("Done.");
     }
 
-    private void save() throws IOException {    // FILE HANDLING: write
+    private void save() throws IOException {    
         try (PrintWriter out = new PrintWriter(file, "UTF-8")) {
             for (LibraryItem item : items.values()) out.println(item.toFileLine());
         }
     }
 
-    void load() throws IOException {            // FILE HANDLING: read
+    void load() throws IOException {            
         if (!file.exists()) return;
         try (Scanner in = new Scanner(file, "UTF-8")) {
             while (in.hasNextLine()) {
@@ -103,13 +102,13 @@ public class LibraryManagement {
     public static void main(String[] args) throws IOException {
         Scanner sc = new Scanner(System.in);
         Library library = new Library();
-        library.load();                          // pazhaya data-va edukkum
+        library.load();                         
 
-        while (true) {                           // LOOP
+        while (true) {                           
             System.out.println("\n1.Add  2.Show  3.Issue  4.Return  5.Exit");
             String choice = sc.nextLine().trim();
             if (choice.equals("5")) break;
-            try {                                // EXCEPTION HANDLING
+            try {                                
                 switch (choice) {
                     case "1":
                         System.out.println("Type: 1.Book  2.Magazine");
